@@ -1,0 +1,6 @@
+{
+  "name": "TriageDesk — AI Customer Support Ticket Triage",
+  "description": "AI-powered customer support ticket classification, priority scoring, sentiment analysis, team routing, response drafting, SQLite persistence, and accuracy evaluation workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

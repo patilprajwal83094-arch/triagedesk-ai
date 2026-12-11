@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Database & runtime artifacts
+data/triage.db
+data/triage.db-journal
+data/triage.db-wal
+data/triage.db-shm
+*.sqlite
+*.sqlite3
+
+# Build outputs
+dist/
+build/
+*.log
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageDesk — AI Customer Support Ticket Triage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="/static/script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TriageDesk</div>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#intake">Intake</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#queue">Ticket Queue</a>
+    </nav>
+    <div class="topbar-actions">
+      <select id="modeSelect" aria-label="Classification mode">
+        <option value="deterministic">Deterministic Test Mode</option>
+        <option value="ai">Gemini AI Mode</option>
+      </select>
+      <button id="loadSamplesBtn" class="btn-primary" type="button">Load 36 Sample Tickets</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="banner hidden" role="alert"></div>
+
+    <section id="intake" class="grid-two">
+      <form id="ticketForm" class="panel">
+        <h2>Single Ticket Intake</h2>
+        <div class="row-two">
+          <div>
+            <label for="ticketId">Ticket ID (optional)</label>
+            <input id="ticketId" type="text" maxlength="64" placeholder="e.g. ORD-10482" />
+          </div>
+          <div>
+            <label for="ticketSubject">Subject</label>
+            <input id="ticketSubject" type="text" maxlength="200" placeholder="Short summary" />
+          </div>
+        </div>
+        <div class="field-header">
+          <label for="ticketBody">Customer Message</label>
+          <span id="charCounter" class="mono muted">0 / 2000</span>
+        </div>
+        <textarea id="ticketBody" rows="6" maxlength="2000" placeholder="Paste customer support message..." required></textarea>
+        <div class="panel-footer">
+          <button id="submitTicketBtn" class="btn-primary" type="submit">Triage Ticket</button>
+          <span class="muted">Input is capped at 2,000 characters</span>
+        </div>
+      </form>
+
+      <div class="panel">
+        <div class="field-header">
+          <h2>Batch CSV Upload</h2>
+          <a href="/api/samples/csv" download="sample_tickets.csv" class="link">Download Sample CSV</a>
+        </div>
+        <label class="dropzone" for="csvFileInput">
+          <input id="csvFileInput" type="file" accept=".csv,text/csv" />
+          <strong>Choose a tickets.csv file</strong>
+          <span class="muted">Columns: ticket_id, subject, body (max 2 MB, up to 100 rows)</span>
+        </label>
+        <button id="uploadCsvBtn" class="btn-secondary" type="button">Process Uploaded CSV</button>
+      </div>
+    </section>
+
+    <section id="dashboard" class="section">
+      <h2>Live Support Analytics (SQLite)</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Total Tickets</span><strong id="kpiTotal" class="mono">0</strong></div>
+        <div class="kpi-card"><span>Critical (P1)</span><strong id="kpiCritical" class="mono danger">0</strong></div>
+        <div class="kpi-card"><span>High Priority (P2)</span><strong id="kpiHigh" class="mono warn">0</strong></div>
+        <div class="kpi-card"><span>Frustrated / Angry</span><strong id="kpiNegative" class="mono">0</strong></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="panel"><h3>Tickets by Category</h3><div class="chart-box"><canvas id="categoryChart"></canvas></div></div>
+        <div class="panel"><h3>Tickets by Priority</h3><div class="chart-box"><canvas id="priorityChart"></canvas></div></div>
+        <div class="panel"><h3>Tickets by Sentiment</h3><div class="chart-box"><canvas id="sentimentChart"></canvas></div></div>
+        <div class="panel"><h3>Distribution by Team</h3><div class="chart-box"><canvas id="teamChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <section id="queue" class="section panel">
+      <div class="field-header">
+        <h2>Triaged Ticket Queue</h2>
+        <button id="clearDbBtn" class="btn-secondary" type="button">Reset Database</button>
+      </div>
+      <div class="filters">
+        <select id="filterCategory"><option value="">All Categories</option></select>
+        <select id="filterPriority"><option value="">All Priorities</option></select>
+        <select id="filterSentiment"><option value="">All Sentiments</option></select>
+        <select id="filterTeam"><option value="">All Teams</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Sentiment</th>
+              <th>Assigned Team</th>
+              <th>Drafted Reply (Editable)</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
